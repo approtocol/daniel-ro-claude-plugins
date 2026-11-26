@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "daniel-ro-security",
+  "displayName": "Daniel Ro Security Check",
+  "version": "1.1.0",
+  "description": "Daniel Ro Security Check: a read-only security check for small business owners who build with Claude Code. Leaked keys, open routes, path traversal, unsigned webhooks, shared master keys and the server basics, then a branded plain-words report and fixes one at a time with your yes.",
+  "author": {
+    "name": "Daniel Ro",
+    "url": "https://danielroai.com"
+  },
+  "homepage": "https://danielroai.com",
+  "license": "MIT",
+  "keywords": ["daniel ro", "danielro", "daniel-ro", "security", "security check", "audit", "secrets", "small-business"]
+}

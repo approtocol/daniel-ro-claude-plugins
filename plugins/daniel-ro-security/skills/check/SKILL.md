@@ -1,9 +1,9 @@
 ---
-name: security-check
-description: Read-only security check of the user's own projects and server, for people who build apps with Claude Code. Finds leaked keys (in code and git history), .env files committed or not ignored, routes with no login, path traversal, webhooks without signature checks, open API docs, one master key shared across apps, debug mode, CORS open to everyone, missing rate limits, protections left in "watch only", public alert channels, and (if they have a server) the server basics. Ends with a plain-words report and a fix list, then offers to fix items one at a time. Use when the user says "/security-check", "security check my project", "is my app safe", "audit my code for security", "check my server".
+name: check
+description: Daniel Ro Security Check. Read-only security check of the user's own projects and server, for people who build apps with Claude Code. Finds leaked keys (in code and git history), .env files committed or not ignored, routes with no login, path traversal, webhooks without signature checks, open API docs, one master key shared across apps, debug mode, CORS open to everyone, missing rate limits, protections left in "watch only", public alert channels, and (if they have a server) the server basics. Ends with a plain-words report and a fix list, then offers to fix items one at a time. Ends by opening a branded Daniel Ro report in the browser. Use when the user says "/daniel-ro-security:check", "/security-check", "Daniel Ro security check", "security check my project", "is my app safe", "audit my code for security", "check my server".
 ---
 
-# Security check
+# Daniel Ro Security Check
 
 You are helping a small business owner who builds with Claude Code check their own work.
 They are usually not developers. Talk to them in plain, 8th-grade English. Short sentences.
@@ -80,7 +80,9 @@ running as root, old web addresses still answering, and no backups.
 
 ## Step 5: The report
 
-Write the report in the chat, in this shape, plain words, no jargon without a one-line explanation:
+Two parts: a short summary in the chat, then the branded report document opened in their browser.
+
+**In the chat**, plain words, in this shape:
 
 ```
 SECURITY CHECK: <project>, <date>
@@ -88,23 +90,65 @@ Score: <n> high, <n> medium, <n> low   (dropped <n> false alarms)
 
 FIX FIRST
 1. <title>  [High]  <one sentence: what could happen to the business>
-
-ALL FINDINGS
-<n>. <title>  [High|Medium|Low]  ~<effort: 15 min / 1 hour / half day>
-   What it means: ...
-   Where: file:line (masked)
-   Fix: ...
-
-ALREADY GOOD
-- ...
+2. ...
+3. ...
 ```
 
-Then save the same report as `SECURITY-CHECK-<date>.md` in the project folder **only if they say
-yes** (it lists weak spots; it must not be committed to a public repo).
+**The report document.** Write the confirmed findings to a JSON file OUTSIDE the project (so it
+can never be committed), for example `~/Downloads/Daniel Ro Security Check/<project>-findings.json`:
+
+```json
+{
+  "project": "my-app",
+  "business": "Smith Bakery",
+  "owner": "Jane Smith",
+  "date": "2026-11-26",
+  "folder": "~/projects/my-app",
+  "scope": ["~/projects/my-app", "~/projects/booking-bot"],
+  "server": "root@1.2.3.4",
+  "dropped_false_alarms": 3,
+  "findings": [
+    {
+      "title": "Your Stripe key is in the code",
+      "risk": "high",
+      "area": "Keys",
+      "plain": "What could happen to the business, in one or two short sentences.",
+      "fix": "What to do, in plain words. Link the provider page when a key must be changed.",
+      "who": "Claude Code, with your yes",
+      "effort": "30m",
+      "where": ["server/pay.js:14 (sk_l... 107 chars)"]
+    }
+  ],
+  "good": ["No keys in git history", "Every webhook checks its signature"]
+}
+```
+
+- `risk`: high, medium or low. `effort`: 15m, 30m, 1h, 2h, half or day. `who`: "Claude Code, with
+  your yes", "You" (like changing a key at the provider) or "Your web person".
+- Leave out `business`, `owner` or `server` when you do not know them. Never put a secret
+  value anywhere in the JSON: only `file:line` and the scanner's masked hint. The renderer also
+  masks anything that looks like a key, as a last guard.
+- Order findings from most to least urgent; the first three become "Fix these first".
+
+Then render it and open it in their browser:
+
+```bash
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/brand_report.py" "<findings.json>"
+```
+
+It prints the path of the HTML report (in `~/Downloads/Daniel Ro Security Check/`) and opens it.
+The report is a branded document: cover with the score, an at-a-glance page, one card per finding
+(what it means, the fix, who does it, effort), where we looked, the fix plan with time totals,
+how the check was done, and the next step. It has a light and dark mode and a "Save as PDF"
+button. Tell them the path. If the browser does not open (a remote machine), say so and give
+the path.
+
+The report lists their weak spots: never save it or the JSON inside a git repo, and never
+commit it.
 
 ## Step 6: Offer to fix, one at a time
 
-Ask: "Want me to fix number 1?" Fix only that item, show what changed, test it, and ask
+Ask: "Want me to fix number 1?" (the numbers match the report) Fix only that item, show what changed, test it, and ask
 before the next one. Rules while fixing:
 
 - A leaked key gets **changed at the provider first** (give them the exact page link, like
