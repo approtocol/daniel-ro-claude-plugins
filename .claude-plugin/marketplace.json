@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-marketplace.json",
+  "name": "danielro-plugins",
+  "owner": {
+    "name": "Daniel Ro",
+    "url": "https://danielroai.com"
+  },
+  "description": "Claude Code plugins from Daniel Ro AI for small business owners who build with Claude.",
+  "plugins": [
+    {
+      "name": "security-check",
+      "displayName": "Security Check",
+      "source": "./plugins/security-check",
+      "description": "Read-only security check of your own projects and server, with a plain-words report and one-at-a-time fixes.",
+      "version": "1.0.0",
+      "author": { "name": "Daniel Ro", "url": "https://danielroai.com" },
+      "homepage": "https://danielroai.com",
+      "license": "MIT",
+      "keywords": ["security", "audit", "small-business"],
+      "category": "Security"
+    }
+  ]
+}
